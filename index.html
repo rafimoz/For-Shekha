@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Shekha</title>
+<meta name="claude:search" content="A New Year greeting page for Shekha. Tap to launch fireworks, each one bringing a kind wish, with a Next button to see the following one. A night sky with a city skyline.">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--sky:#12004d;--glow:#c4146b;--text:#fff;--gold:#ffe600;--city:#090024;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--sky);color:var(--text);font-family:Nunito,system-ui,sans-serif;text-align:center}
+.bg{position:fixed;inset:0;background:linear-gradient(var(--sky) 45%,var(--glow))}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.city{position:fixed;left:0;bottom:0;width:100%;height:13vh;fill:var(--city)}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:0 24px;box-sizing:border-box}
+h1{font:400 clamp(2.4rem,11vw,4.4rem)/1.1 'Lilita One',Impact,sans-serif;margin:0;max-width:14ch;text-shadow:4px 4px 0 #ff2e63}
+p{font-size:1.2rem;line-height:1.6;margin:0;max-width:30ch;text-shadow:0 2px 12px #000c}
+button{font:800 1.1rem Nunito,system-ui,sans-serif;background:var(--gold);color:var(--city);border:3px solid var(--city);border-radius:99px;padding:16px 38px;cursor:pointer;box-shadow:0 7px 0 #ff2e63}
+button:active{transform:translateY(5px);box-shadow:0 2px 0 #ff2e63}
+#frog{width:110px;height:110px;flex:none}
+#frog.kick{animation:kick .6s}
+@keyframes kick{35%{transform:translateY(-22px) rotate(-18deg) scale(1.15)}}
+button:focus-visible{outline:3px solid var(--text);outline-offset:4px}
+.in{animation:in .9s ease both}
+@keyframes in{from{opacity:0;transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){.in,#frog.kick{animation:none}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<svg class="city" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100V55H30V35H55V70H80V45H95V20H115V60H145V75H170V40H200V65H225V30H250V55H270V72H300V38H325V15H340V50H370V66H400V100Z"/></svg>
+<main>
+<svg id="frog" viewBox="0 0 120 120" role="img" aria-label="A frog in a taekwondo uniform"><g stroke="#090024" stroke-width="3" stroke-linejoin="round"><path d="M36 66L22 108H98L84 66Z" fill="#fff"/><path d="M46 66L60 88L74 66" fill="#4ee06a"/><path d="M29 90H91V99H29Z" fill="#ff2e63"/><path d="M54 99L48 114M66 99L74 114" stroke="#ff2e63" stroke-width="7"/><ellipse cx="60" cy="46" rx="38" ry="27" fill="#4ee06a"/><circle cx="38" cy="24" r="14" fill="#4ee06a"/><circle cx="82" cy="24" r="14" fill="#4ee06a"/><path d="M42 53Q60 68 78 53" fill="none"/></g><g fill="#090024"><circle cx="38" cy="24" r="6"/><circle cx="82" cy="24" r="6"/></g></svg>
+<div id="box" aria-live="polite">
+<h1 id="h">Shekha, something is waiting for you</h1>
+<p id="p" style="margin:16px auto 0">Turn your screen bright and tap below.</p>
+</div>
+<button id="b">Click here</button>
+</main>
+<script>
+const wishes=[
+["Happy New Year, Shekha","This little sky is all yours. Every firework carries a wish for you."],
+["A year of smiles","May 2027 give you many reasons to laugh until your cheeks hurt."],
+["Peace of mind","May your worries stay small and your sleep stay sweet."],
+["Taekwondo champ 🥋","I’m really proud of you and what you’re doing."],
+["I’m rooting for you","Every training day, every match, I’m cheering for you. Kick high!"],
+["Big dreams","May the thing you’re quietly hoping for find its way to you."],
+["Ribbit! 🐸","The frogs have voted. You’re their favorite fighter."],
+["Good people","May you always be around people who treat you with care."],
+["A nice thing to know","You have a way of making an ordinary day feel a bit brighter."],
+["Just for you","Keep being you. That’s already something special."],
+["One last wish","I hope this made you smile. Happy New Year! From Rafi 🌸"]];
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+let W,H,i=-1,bits=[],rockets=[];
+const colors=['#ffe600','#ff2e63','#00f5d4','#4ee06a','#ff8a00'];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+addEventListener('resize',size);size();
+function launch(tx=W*(.15+Math.random()*.7),ty=H*(.1+Math.random()*.3)){
+rockets.push({x:tx,y:H,ty,col:colors[Math.random()*5|0],heart:Math.random()<.3})}
+function burst(r){
+for(let k=0;k<9;k++)bits.push({x:r.x,y:r.y,vx:Math.random()*8-4,vy:Math.random()*-4,life:1,frog:1});
+for(let k=0;k<100;k++){const a=k/100*6.283;let vx,vy;
+if(r.heart){vx=16*Math.sin(a)**3/4;vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/4}
+else{const s=1+Math.random()*4;vx=Math.cos(a)*s;vy=Math.sin(a)*s}
+bits.push({x:r.x,y:r.y,vx,vy,life:1,col:r.col})}}
+function dot(px,py,col,a){x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(px,py,2.3,0,7);x.fill()}
+(function frame(){
+x.globalCompositeOperation='destination-out';x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);
+x.globalCompositeOperation='source-over';
+rockets=rockets.filter(r=>{r.y-=H/70;dot(r.x,r.y,r.col,1);if(r.y<=r.ty){burst(r);return false}return true});
+bits=bits.filter(b=>{b.x+=b.vx;b.y+=b.vy;b.vx*=.965;b.vy=b.vy*.965+.035;b.life-=.012;if(b.life>0){if(b.frog){x.globalAlpha=b.life;x.font='22px serif';x.fillText('🐸',b.x,b.y)}else dot(b.x,b.y,b.col,b.life)}return b.life>0});
+requestAnimationFrame(frame)})();
+$('b').onclick=()=>{
+const f=$('frog');f.classList.remove('kick');f.getBoundingClientRect();f.classList.add('kick');
+i=(i+1)%wishes.length;
+$('h').textContent=wishes[i][0];$('p').textContent=wishes[i][1];
+const box=$('box');box.classList.remove('in');void box.offsetWidth;box.classList.add('in');
+$('b').textContent=i==wishes.length-1?'See it again':'Next';
+for(let k=0;k<(i==wishes.length-1?7:3);k++)setTimeout(launch,k*280)};
+c.parentNode.addEventListener('pointerdown',e=>{if(i>=0&&e.target.tagName!='BUTTON')launch(e.clientX,Math.min(e.clientY,H*.8))});
+</script>
+</body>
+</html>
